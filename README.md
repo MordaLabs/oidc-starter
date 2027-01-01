@@ -52,6 +52,8 @@ The production demo intentionally reflects its runtime configuration; it is not 
 
 ### ASP.NET Core BFF
 
+The BFF source on this branch targets .NET 10 only. Dropping .NET 9 support is a breaking change for the upcoming BFF release. The published NuGet package 1.4.0 supports both .NET 9 and .NET 10.
+
 Install the backend package:
 
 ```powershell
@@ -83,6 +85,8 @@ Use `provideBffAuth(...)` and `BffAuthService` for BFF current-user loading, log
 ## Quick start with the sample
 
 The repository includes a sample ASP.NET Core backend, Angular frontend, and local Keycloak environment.
+
+To build and run the backend from source, install the .NET 10 SDK specified in [global.json](global.json). The repository accepts SDK 10.0.400 or a later patch in the 10.0.4xx feature band.
 
 1. Start the local identity provider using the [Keycloak setup guide](infra/keycloak/README.md).
 2. Copy `src/backend/appsettings.Development.example.json` to `src/backend/appsettings.Development.json` if the local file does not already exist. Set `Oidc:ClientSecret` to the local Keycloak BFF client secret and adjust other local settings as needed. This file is ignored by Git; do not commit credentials. If enabling Google, configure `ExternalLogin:Google:Options:ClientId` and `ExternalLogin:Google:Options:ClientSecret` in the same local file.

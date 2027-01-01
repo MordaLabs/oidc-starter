@@ -8,6 +8,8 @@
 
 ## Install
 
+The BFF source on this branch targets .NET 10 only. The upcoming BFF release drops .NET 9 support, so consumers upgrading to that release must target at least .NET 10. This is a breaking compatibility change. The published NuGet package 1.4.0 supports both .NET 9 and .NET 10.
+
 ```powershell
 dotnet add package OidcStarter.AspNetCore.Bff
 ```
