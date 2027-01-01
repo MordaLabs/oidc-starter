@@ -20,6 +20,6 @@ The sample keeps a default-login path for the existing single OpenID Connect flo
 1. Start the local identity provider described in the [Keycloak guide](../../infra/keycloak/README.md).
 2. Start the sample backend with its HTTPS launch profile.
 3. From this directory, run `npm install` and `npm start`.
-4. Open `http://localhost:4200`.
+4. Open `http://localhost:4205`.
 
 For the repository overview and BFF setup, see the [root README](../../README.md). For the reusable Angular API, see the [frontend package README](projects/oidc-starter-auth/README.md). The BFF and SPA boundaries are described in the [architecture note](../../docs/architecture.md).

@@ -32,16 +32,17 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
       "frontchannelLogout": true,
-      "rootUrl": "http://localhost:4200",
-      "baseUrl": "http://localhost:4200",
+      "rootUrl": "http://localhost:4205",
+      "baseUrl": "http://localhost:4205",
       "redirectUris": [
-        "http://localhost:4200/*"
+        "http://localhost:4205/*"
       ],
       "webOrigins": [
-        "http://localhost:4200"
+        "http://localhost:4205"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4205"
       },
       "defaultClientScopes": [
         "profile",
@@ -76,7 +77,7 @@
 		"https://localhost:7233/signout-callback-oidc"
       ],
       "webOrigins": [
-        "http://localhost:4200",
+        "http://localhost:4205",
         "https://localhost:7233"
       ],
       "secret": "ugVtPBJyldMnVuk38kxDZ9EYDwLwfBkg",

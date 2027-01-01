@@ -11,8 +11,8 @@ export const environment = {
   oidc: {
     authority: 'http://localhost:8080/realms/oidc-starter',
     clientId: 'oidc-starter-spa',
-    redirectUrl: 'http://localhost:4200',
-    postLogoutRedirectUri: 'http://localhost:4200',
+    redirectUrl: 'http://localhost:4205',
+    postLogoutRedirectUri: 'http://localhost:4205',
     scope: 'openid profile email',
   },
 };
