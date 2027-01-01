@@ -25,6 +25,7 @@ Thumbs.db
 .env
 .env.*
 !deploy/public-demo/.env.example
+/src/backend/appsettings.Development.json
 
 # Build/test artifacts
 TestResults/
