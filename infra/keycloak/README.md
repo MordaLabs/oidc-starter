@@ -43,21 +43,17 @@ These credentials are intentionally fixed and checked in for local development o
 
 The imported clients are aligned with the current app settings:
 
-- SPA redirect URI: `http://localhost:4200/*`
-- SPA web origin: `http://localhost:4200`
+- SPA redirect URI: `http://localhost:4205/*`
+- SPA post-logout redirect URI and web origin: `http://localhost:4205`
 - BFF redirect URIs: `https://localhost:7233/signin-oidc`, `https://localhost:7233/signout-callback-oidc`
-- BFF client secret matches `src/backend/appsettings.Development.json`
+- BFF web origins: `http://localhost:4205`, `https://localhost:7233`
 
 ## Manual Adjustment
 
-Normally nothing else should be required for a clean local start.
+Keycloak skips the startup import when the `oidc-starter` realm already exists. In the local admin console, open that realm and update the settings for these clients:
 
-You may still need manual adjustment if:
-
-- you changed frontend/backend local URLs or ports
-- you changed the backend callback path
-- you changed the BFF client secret in app configuration
-- you already have an existing `oidc-starter` realm from an older manual setup
+- **oidc-starter-spa** — Set Root URL and Home URL to `http://localhost:4205`. Replace the old frontend entries in Valid redirect URIs, Valid post logout redirect URIs, and Web origins with the SPA values above.
+- **oidc-starter-bff** — Replace the old frontend entry in Web origins with `http://localhost:4205`. Keep the HTTPS backend web origin and both backend callback URLs.
 
 The imported `my-test-role` role is included so BFF mode can demonstrate role mapping through
 `/api/auth/me` without manual Keycloak setup. It is local sample data only.

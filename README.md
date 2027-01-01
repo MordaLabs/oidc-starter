@@ -87,7 +87,7 @@ The repository includes a sample ASP.NET Core backend, Angular frontend, and loc
 1. Start the local identity provider using the [Keycloak setup guide](infra/keycloak/README.md).
 2. Run `src/backend` with the HTTPS launch profile.
 3. From `src/frontend`, run `npm install` and `npm start`.
-4. Open `http://localhost:4200` and use the sample sign-in flow.
+4. Open `http://localhost:4205` and use the sample sign-in flow.
 
 For the BFF and SPA reference modes, configuration, and security boundaries, see the [architecture overview](docs/architecture.md). The public demo deployment model is documented in [Public Demo Deployment](docs/public-demo-deployment.md).
 
