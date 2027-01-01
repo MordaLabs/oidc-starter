@@ -4,6 +4,7 @@ import { BffAuthViewComponent } from './auth/bff-auth-view/bff-auth-view.compone
 import { SpaAuthViewComponent } from './auth/spa-auth-view/spa-auth-view.component';
 import { environment } from '../environments/environment';
 import { LocaleService } from './locale.service';
+import { ThemeService } from './theme.service';
 import { InvitationRequestComponent } from './invitation-request/invitation-request.component';
 import { OperatorDashboardComponent } from './operator-dashboard/operator-dashboard.component';
 import { buildMetadata } from './build-metadata';
@@ -28,6 +29,7 @@ type PingResponse = {
 export class App {
   private readonly http = inject(HttpClient);
   protected readonly localeService = inject(LocaleService);
+  protected readonly themeService = inject(ThemeService);
   private readonly bffAuthView = viewChild(BffAuthViewComponent);
   private readonly buildMetadata = inject(BUILD_METADATA);
 

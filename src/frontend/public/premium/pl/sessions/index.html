@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,8 +9,11 @@
     <link rel="alternate" hreflang="en" href="https://oidc-starter.mordalabs.com/premium/sessions/" />
     <link rel="alternate" hreflang="pl" href="https://oidc-starter.mordalabs.com/premium/pl/sessions/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/theme.css" />
     <link rel="stylesheet" href="/premium/premium.css" />
     <script src="/premium/locale.js" defer></script>
+    <script src="/premium/theme.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Przejdź do głównej treści</a>
@@ -35,10 +38,15 @@
         <a href="/premium/pl/">Przegląd</a>
         <a href="/premium/pl/sessions/" aria-current="page">Sesje</a>
         <a href="/premium/pl/demo.html">Demo na żywo</a>
-        <div class="language-selector" role="group" aria-label="Język">
-          <span>Język:</span>
-          <a href="/premium/sessions/" lang="en" hreflang="en" aria-label="Zobacz tę stronę po angielsku" data-locale="en">EN</a>
-          <a href="/premium/pl/sessions/" lang="pl" hreflang="pl" aria-current="page" aria-label="Bieżący język: polski" data-locale="pl">PL</a>
+        <div class="premium-preferences">
+          <div class="language-selector" role="group" aria-label="Język">
+            <span>Język:</span>
+            <a href="/premium/sessions/" lang="en" hreflang="en" aria-label="Zobacz tę stronę po angielsku" data-locale="en">EN</a>
+            <a href="/premium/pl/sessions/" lang="pl" hreflang="pl" aria-current="page" aria-label="Bieżący język: polski" data-locale="pl">PL</a>
+          </div>
+          <button class="theme-toggle" type="button" aria-label="Tryb ciemny" aria-pressed="true">
+            <svg class="visual-icon" aria-hidden="true" focusable="false"><use href="/premium/visuals.svg#sun" /></svg>
+          </button>
         </div>
       </div>
     </nav>
