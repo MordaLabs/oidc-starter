@@ -4,13 +4,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideBffAuth, provideSpaOidcAuth } from '@mordalabs/oidc-starter-auth';
 import { App, BUILD_METADATA } from './app';
 import { LOCALE_STORAGE_KEY } from './locale.service';
+import { THEME_STORAGE_KEY } from './theme.service';
 import { environment } from '../environments/environment';
 
 describe('App', () => {
   let httpTestingController: HttpTestingController;
   let testDescription: HTMLMetaElement | null = null;
+  let savedLocale: string | null;
 
   beforeEach(async () => {
+    savedLocale = localStorage.getItem(LOCALE_STORAGE_KEY);
     localStorage.setItem(LOCALE_STORAGE_KEY, 'en');
     await TestBed.configureTestingModule({
       imports: [App],
@@ -27,10 +30,14 @@ describe('App', () => {
   });
 
   afterEach(() => {
-    httpTestingController.verify();
-    localStorage.removeItem(LOCALE_STORAGE_KEY);
+    if (savedLocale === null) {
+      localStorage.removeItem(LOCALE_STORAGE_KEY);
+    } else {
+      localStorage.setItem(LOCALE_STORAGE_KEY, savedLocale);
+    }
     testDescription?.remove();
     testDescription = null;
+    httpTestingController.verify();
   });
 
   it('should create the app', () => {
@@ -47,6 +54,72 @@ describe('App', () => {
       });
 
     expect(fixture.componentInstance).toBeTruthy();
+  });
+
+  it('localizes the adjacent theme toggle and reports whether dark mode is active', () => {
+    const root = document.documentElement;
+    const originalTheme = root.getAttribute('data-theme');
+    const originalLanguage = root.getAttribute('lang');
+    const originalTitle = document.title;
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    const description = document.querySelector('meta[name="description"]');
+    const originalDescription = description?.getAttribute('content');
+
+    try {
+      root.removeAttribute('data-theme');
+      localStorage.removeItem(THEME_STORAGE_KEY);
+      const fixture = TestBed.createComponent(App);
+      flushPing();
+      fixture.detectChanges();
+      flushBffCurrentUserIfRendered();
+      flushBffLoginProvidersIfRequested();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const toggle = compiled.querySelector<HTMLButtonElement>('.language-selector + .theme-toggle')!;
+      const icon = toggle.querySelector('use');
+      expect(toggle.type).toBe('button');
+      expect(toggle.getAttribute('aria-label')).toBe('Dark mode');
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      expect(icon?.getAttribute('href')).toBe('/premium/visuals.svg#sun');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+
+      toggle.focus();
+      toggle.click();
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(toggle);
+      expect(toggle.getAttribute('aria-pressed')).toBe('false');
+      expect(icon?.getAttribute('href')).toBe('/premium/visuals.svg#moon');
+      expect(root.getAttribute('data-theme')).toBe('light');
+      expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+
+      compiled.querySelector<HTMLButtonElement>('.language-selector button:last-of-type')!.click();
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-label')).toBe('Tryb ciemny');
+      expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    } finally {
+      if (originalTheme === null) {
+        root.removeAttribute('data-theme');
+      } else {
+        root.setAttribute('data-theme', originalTheme);
+      }
+      if (savedTheme === null) {
+        localStorage.removeItem(THEME_STORAGE_KEY);
+      } else {
+        localStorage.setItem(THEME_STORAGE_KEY, savedTheme);
+      }
+      if (originalLanguage === null) {
+        root.removeAttribute('lang');
+      } else {
+        root.setAttribute('lang', originalLanguage);
+      }
+      if (originalDescription == null) {
+        description?.removeAttribute('content');
+      } else {
+        description?.setAttribute('content', originalDescription);
+      }
+      document.title = originalTitle;
+    }
   });
 
   it('switches the visible copy from the header without navigation or new requests', () => {

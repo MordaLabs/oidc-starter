@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { createContext, runInContext } from 'node:vm';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -16,6 +17,113 @@ const favicon = read('src/frontend/public/favicon.svg');
 const visuals = read('src/frontend/public/premium/visuals.svg');
 const nginx = read('deploy/public-demo/nginx.conf');
 const deploymentGuide = read('deploy/public-demo/README.md');
+const themeInit = read('src/frontend/public/theme-init.js');
+const premiumTheme = read('src/frontend/public/premium/theme.js');
+
+test('EN and PL pages initialize the shared dark theme before styles and expose a localized toggle', () => {
+  for (const [page, lang, label] of [
+    [overview, 'en', 'Dark mode'],
+    [sessions, 'en', 'Dark mode'],
+    [demo, 'en', 'Dark mode'],
+    [plOverview, 'pl', 'Tryb ciemny'],
+    [plSessions, 'pl', 'Tryb ciemny'],
+    [plDemo, 'pl', 'Tryb ciemny'],
+  ]) {
+    assert.ok(page.includes('<html lang="' + lang + '" data-theme="dark">'));
+    const head = page.match(/<head>[\s\S]*?<\/head>/)[0];
+    assert.deepEqual(head.match(/<link rel="stylesheet"[^>]+>/g), [
+      '<link rel="stylesheet" href="/theme.css" />',
+      '<link rel="stylesheet" href="/premium/premium.css" />',
+    ]);
+    assert.match(head, /<script src="\/theme-init\.js"><\/script>\s*<link rel="stylesheet" href="\/theme\.css" \/>/);
+    assert.match(head, /<script src="\/premium\/theme\.js" defer><\/script>/);
+    assert.doesNotMatch(page, /<script\b(?![^>]*\bsrc=)[^>]*>/);
+    assert.match(page, /class="language-selector"[^>]*>[\s\S]*?<\/div>\s*<button class="theme-toggle"/);
+    assert.ok(page.includes('<button class="theme-toggle" type="button" aria-label="' + label + '" aria-pressed="true">'));
+    assert.match(page, /<svg class="visual-icon" aria-hidden="true" focusable="false"><use href="\/premium\/visuals\.svg#sun" \/><\/svg>/);
+  }
+  assert.match(visuals, /<symbol id="sun"/);
+  assert.match(visuals, /<symbol id="moon"/);
+});
+
+function openThemePage(storage) {
+  const root = new Map([['data-theme', 'dark']]);
+  const toggle = new Map();
+  const icon = new Map();
+  let click;
+  const context = createContext({
+    window: {
+      get localStorage() {
+        if (!storage) throw new Error('Storage unavailable');
+        return storage;
+      },
+    },
+    document: {
+      documentElement: { getAttribute: root.get.bind(root), setAttribute: root.set.bind(root) },
+      querySelector(selector) {
+        assert.equal(selector, '.theme-toggle');
+        return {
+          setAttribute: toggle.set.bind(toggle),
+          querySelector(selector) {
+            assert.equal(selector, 'use');
+            return { setAttribute: icon.set.bind(icon) };
+          },
+          addEventListener(event, handler) {
+            assert.equal(event, 'click');
+            click = handler;
+          },
+        };
+      },
+    },
+  });
+  runInContext(themeInit, context, { filename: 'theme-init.js' });
+  runInContext(premiumTheme, context, { filename: 'premium/theme.js' });
+  return {
+    click,
+    assertTheme(theme, pressed, symbol) {
+      assert.equal(root.get('data-theme'), theme);
+      assert.equal(toggle.get('aria-pressed'), pressed);
+      assert.equal(icon.get('href'), '/premium/visuals.svg#' + symbol);
+    },
+  };
+}
+
+test('Premium pages read the shared preference and persist only explicit changes', () => {
+  const key = 'oidc-starter.public-demo.theme';
+  let savedTheme = 'invalid';
+  const writes = [];
+  const storage = {
+    getItem(name) {
+      assert.equal(name, key);
+      return savedTheme;
+    },
+    setItem(name, value) {
+      writes.push([name, value]);
+      savedTheme = value;
+    },
+  };
+
+  const firstPage = openThemePage(storage);
+  firstPage.assertTheme('dark', 'true', 'sun');
+  assert.deepEqual(writes, []);
+  firstPage.click();
+  firstPage.assertTheme('light', 'false', 'moon');
+  assert.deepEqual(writes, [[key, 'light']]);
+
+  const nextPage = openThemePage(storage);
+  nextPage.assertTheme('light', 'false', 'moon');
+  assert.deepEqual(writes, [[key, 'light']]);
+  nextPage.click();
+  nextPage.assertTheme('dark', 'true', 'sun');
+  assert.deepEqual(writes, [[key, 'light'], [key, 'dark']]);
+});
+
+test('Premium theme toggling works when storage is unavailable', () => {
+  const page = openThemePage();
+  page.assertTheme('dark', 'true', 'sun');
+  page.click();
+  page.assertTheme('light', 'false', 'moon');
+});
 
 test('Premium pages use the local OSS favicon and local decorative visuals', () => {
   assert.match(favicon, /<svg\b/);
@@ -87,8 +195,8 @@ test('EN and PL gateways link to the live demo and describe public URL and accou
   assert.match(plDemo, /<a class="button" href="https:\/\/premium-demo\.yaroo\.ovh\/">Otwórz demo na żywo<\/a>/);
   assert.match(demo, /URL is public.*approved test account/);
   assert.match(plDemo, /Adres demo Premium na żywo jest publiczny.*zatwierdzonego konta testowego/);
-  assert.match(demo, /Request demo access: coming soon\./);
-  assert.match(plDemo, /Prośba o dostęp do demo: wkrótce\./);
+  assert.match(demo, /<a href="https:\/\/premium-demo\.yaroo\.ovh\/request-access">Request demo access<\/a>/);
+  assert.match(plDemo, /<a href="https:\/\/premium-demo\.yaroo\.ovh\/request-access">Poproś o dostęp do demo<\/a>/);
   for (const page of [demo, plDemo]) {
     assert.doesNotMatch(page, /Explore Premium Sessions|Poznaj Premium Sessions|mailto:|<form\b/i);
   }

@@ -15,10 +15,20 @@
       <a href="#github">GitHub</a>
     </nav>
 
-    <div class="language-selector" role="group" [attr.aria-label]="localeService.copy().language" [attr.lang]="localeService.locale()">
-      <span class="language-selector-label" aria-hidden="true">{{ localeService.copy().language }}</span>
-      <button type="button" [attr.aria-label]="localeService.copy().english" [attr.aria-pressed]="localeService.locale() === 'en'" (click)="localeService.selectLocale('en')">EN</button>
-      <button type="button" [attr.aria-label]="localeService.copy().polish" [attr.aria-pressed]="localeService.locale() === 'pl'" (click)="localeService.selectLocale('pl')">PL</button>
+    <div class="header-preferences">
+      <div class="language-selector" role="group" [attr.aria-label]="localeService.copy().language" [attr.lang]="localeService.locale()">
+        <span class="language-selector-label" aria-hidden="true">{{ localeService.copy().language }}</span>
+        <button type="button" [attr.aria-label]="localeService.copy().english" [attr.aria-pressed]="localeService.locale() === 'en'" (click)="localeService.selectLocale('en')">EN</button>
+        <button type="button" [attr.aria-label]="localeService.copy().polish" [attr.aria-pressed]="localeService.locale() === 'pl'" (click)="localeService.selectLocale('pl')">PL</button>
+      </div>
+      <button class="theme-toggle" type="button"
+        [attr.aria-label]="localeService.copy().darkMode"
+        [attr.aria-pressed]="themeService.theme() === 'dark'"
+        (click)="themeService.toggle()">
+        <svg class="visual-icon" aria-hidden="true" focusable="false">
+          <use [attr.href]="themeService.theme() === 'dark' ? '/premium/visuals.svg#sun' : '/premium/visuals.svg#moon'" />
+        </svg>
+      </button>
     </div>
 
   </div>

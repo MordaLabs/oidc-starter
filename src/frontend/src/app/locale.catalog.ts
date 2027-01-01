@@ -1,5 +1,6 @@
 export const englishCopy = {
   language: "Language",
+  darkMode: "Dark mode",
   english: "English",
   polish: "Polish",
   heroEyebrow: "Provider-neutral BFF authentication",
@@ -265,6 +266,7 @@ export type Translation = { [Key in keyof typeof englishCopy]: string };
 
 const polishCopy = {
   language: "Język",
+  darkMode: "Tryb ciemny",
   english: "Angielski",
   polish: "Polski",
   heroEyebrow: "Uwierzytelnianie BFF niezależne od dostawcy",
