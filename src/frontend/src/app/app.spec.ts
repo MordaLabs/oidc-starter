@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideBffAuth, provideSpaOidcAuth } from '@mordalabs/oidc-starter-auth';
-import { App } from './app';
+import { App, BUILD_METADATA } from './app';
 import { LOCALE_STORAGE_KEY } from './locale.service';
 import { environment } from '../environments/environment';
 
@@ -715,6 +715,63 @@ describe('App', () => {
     return Array.from(compiled.querySelectorAll<HTMLElement>('.authenticated-card h2')).map(
       (heading) => heading.textContent?.trim() ?? '',
     );
+  }
+});
+
+describe('App footer build metadata', () => {
+  const originalMode = environment.authMode;
+  const cases = [
+    { mode: 'bff', metadata: null, label: null },
+    { mode: 'bff', metadata: { version: '0.1.0', sourceSha: '' }, label: 'v0.1.0' },
+    {
+      mode: 'spa',
+      metadata: { version: '0.1.0', sourceSha: '0123456789abcdef0123456789abcdef01234567' },
+      label: 'v0.1.0 · 0123456',
+    },
+  ] as const;
+
+  afterEach(() => {
+    environment.authMode = originalMode;
+  });
+
+  for (const { mode, metadata, label } of cases) {
+    it(`renders ${label ?? 'no version line'} in the global footer in ${mode} mode`, async () => {
+      environment.authMode = mode;
+      const apiOrigin = environment.apiOrigin.replace(/\/$/, '');
+      TestBed.configureTestingModule({
+        imports: [App],
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          mode === 'spa' ? provideSpaOidcAuth(environment.oidc) : provideBffAuth({ apiOrigin }),
+        ],
+      });
+      if (metadata) {
+        TestBed.overrideProvider(BUILD_METADATA, { useValue: metadata });
+      }
+      await TestBed.compileComponents();
+
+      const http = TestBed.inject(HttpTestingController);
+      const fixture = TestBed.createComponent(App);
+      http.expectOne(`${apiOrigin}/api/public/ping`).flush({
+        status: 'ok',
+        applicationName: 'Demo',
+        timestampUtc: '2026-04-14T00:00:00Z',
+        oidcConfigured: true,
+      });
+      fixture.detectChanges();
+      if (mode === 'bff') {
+        http.expectOne(`${apiOrigin}/api/auth/me`).flush(null, { status: 401, statusText: 'Unauthorized' });
+        fixture.detectChanges();
+        http.match(`${apiOrigin}/api/auth/providers`).forEach((request) => request.flush([]));
+        fixture.detectChanges();
+      }
+
+      const root = fixture.nativeElement as HTMLElement;
+      const versionLine = root.querySelector('footer .footer-identity .footer-build-version');
+      expect(versionLine?.textContent?.trim() ?? null).toBe(label);
+      http.verify();
+    });
   }
 });
 

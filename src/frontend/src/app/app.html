@@ -505,6 +505,9 @@ login(providerId: string): void &#123;
       <div class="footer-identity">
         <a class="brand" href="#overview">OIDC Starter</a>
         <small>{{ localeService.copy().footerTagline }} <i>{{ localeService.copy().footerBy }}</i></small>
+        @if (buildVersionLabel; as label) {
+          <small class="footer-build-version">{{ label }}</small>
+        }
       </div>
       <div class="footer-navigation">
         <nav class="footer-primary-navigation" [attr.aria-label]="localeService.copy().footerPrimaryNavigation">
