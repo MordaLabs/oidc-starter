@@ -85,9 +85,10 @@ Use `provideBffAuth(...)` and `BffAuthService` for BFF current-user loading, log
 The repository includes a sample ASP.NET Core backend, Angular frontend, and local Keycloak environment.
 
 1. Start the local identity provider using the [Keycloak setup guide](infra/keycloak/README.md).
-2. Run `src/backend` with the HTTPS launch profile.
-3. From `src/frontend`, run `npm install` and `npm start`.
-4. Open `http://localhost:4205` and use the sample sign-in flow.
+2. Copy `src/backend/appsettings.Development.example.json` to `src/backend/appsettings.Development.json` if the local file does not already exist. Set `Oidc:ClientSecret` to the local Keycloak BFF client secret and adjust other local settings as needed. This file is ignored by Git; do not commit credentials. If enabling Google, configure `ExternalLogin:Google:Options:ClientId` and `ExternalLogin:Google:Options:ClientSecret` in the same local file.
+3. Run `src/backend` with the HTTPS launch profile.
+4. From `src/frontend`, run `npm install` and `npm start`.
+5. Open `http://localhost:4205` and use the sample sign-in flow.
 
 For the BFF and SPA reference modes, configuration, and security boundaries, see the [architecture overview](docs/architecture.md). The public demo deployment model is documented in [Public Demo Deployment](docs/public-demo-deployment.md).
 
