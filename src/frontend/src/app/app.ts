@@ -1,11 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, inject, InjectionToken, signal, viewChild } from '@angular/core';
 import { BffAuthViewComponent } from './auth/bff-auth-view/bff-auth-view.component';
 import { SpaAuthViewComponent } from './auth/spa-auth-view/spa-auth-view.component';
 import { environment } from '../environments/environment';
 import { LocaleService } from './locale.service';
 import { InvitationRequestComponent } from './invitation-request/invitation-request.component';
 import { OperatorDashboardComponent } from './operator-dashboard/operator-dashboard.component';
+import { buildMetadata } from './build-metadata';
+
+export const BUILD_METADATA = new InjectionToken<typeof buildMetadata>('Build metadata', {
+  factory: () => buildMetadata,
+});
 
 type PingResponse = {
   status: string;
@@ -24,6 +29,7 @@ export class App {
   private readonly http = inject(HttpClient);
   protected readonly localeService = inject(LocaleService);
   private readonly bffAuthView = viewChild(BffAuthViewComponent);
+  private readonly buildMetadata = inject(BUILD_METADATA);
 
   protected readonly authMode = environment.authMode;
   protected readonly invitationRequestUiEnabled = environment.invitationRequestUiEnabled;
@@ -36,6 +42,15 @@ export class App {
     { id: 'github', displayName: 'GitHub' },
     { id: 'facebook', displayName: 'Facebook' },
   ] as const;
+
+  protected get buildVersionLabel(): string {
+    const { version, sourceSha } = this.buildMetadata;
+    if (!version) {
+      return '';
+    }
+
+    return sourceSha ? `v${version} · ${sourceSha.slice(0, 7)}` : `v${version}`;
+  }
 
   protected premiumPageUrl(page: 'overview' | 'sessions'): string {
     const base = this.localeService.locale() === 'pl' ? '/premium/pl/' : '/premium/';
